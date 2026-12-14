@@ -1,0 +1,48 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.swp
+*.tmp
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.suo
+*.user
+*.userossc
+*.sln.docstates
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# Dependencies & Build artifacts
+node_modules/
+vendor/
+venv/
+.venv/
+env/
+ENV/
+build/
+dist/
+target/
+.next/
+.nuxt/
+.output/
+.angular/
+__pycache__/
+*.pyc
+*.egg-info/
+*.log
+twitch.json
+output.jpg
+input.jpg

@@ -1,0 +1,27 @@
+{
+  "name": "smart-background-blur",
+  "version": "1.0.0",
+  "description": "A Twitch Extension that detects and blurs sensitive information in a streamer's background.",
+  "main": "backend/index.js",
+  "scripts": {
+    "start": "concurrently \"cd backend && node index.js\" \"cd frontend && npm start\"",
+    "backend": "cd backend && node index.js",
+    "frontend": "cd frontend && npm start",
+    "test": "echo \"No test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.0.1",
+    "cors": "^2.8.5",
+    "body-parser": "^2.1.0",
+    "child_process": "^1.0.2",
+    "dotenv": "^16.4.7",
+    "twitch-js": "^1.2.17"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "keywords": ["Twitch", "Extension", "AI", "Blur", "Background"],
+ 
