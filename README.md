@@ -3,6 +3,7 @@
 A prototype **Twitch extension** that hides sensitive text in a streamer's screen, such as emails, IP addresses, home addresses, 2FA codes or private notifications.
 Each frame goes through **Tesseract OCR** to find the words, and **OpenCV** blurs every word it reads with enough confidence.
 
+[![Try it in your browser](https://img.shields.io/badge/▶%20Try%20it-GitHub%20Pages-2ea44f)](https://ghostland-dev.github.io/stream-text-blur/)
 [![Live demo](https://img.shields.io/badge/🤗%20Live%20demo-Hugging%20Face-yellow)](https://huggingface.co/spaces/__HF_USER__/stream-text-blur)
 [![Showcase](https://img.shields.io/badge/All%20projects-GitHub%20Pages-blue)](https://ghostland-dev.github.io/opencv-projects/)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
@@ -17,6 +18,8 @@ Each frame goes through **Tesseract OCR** to find the words, and **OpenCV** blur
 ---
 
 ## Try it
+
+**In your browser:** [ghostland-dev.github.io/stream-text-blur](https://ghostland-dev.github.io/stream-text-blur/) runs the same OCR + blur with Tesseract.js and the canvas. Nothing is uploaded.
 
 **Online:** open the [live demo](https://huggingface.co/spaces/__HF_USER__/stream-text-blur), upload a screenshot (or [`samples/stream_frame.png`](samples/stream_frame.png)), and click **Blur text**.
 - **OCR confidence**: only words read with at least this confidence (0–100) are blurred. Lower it to catch more text.
