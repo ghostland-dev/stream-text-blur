@@ -3,7 +3,7 @@ name: Deploy demo to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [site/**, samples/**, .github/workflows/pages.yml]
+    paths: [site/**, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,6 @@ jobs:
         run: |
           mkdir _site
           cp -r site/. _site/
-          cp samples/stream_frame.png _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

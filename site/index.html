@@ -4,187 +4,487 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stream Text Blur</title>
-<meta name="description" content="Blur emails, addresses and other text in stream screenshots. OCR runs in your browser; nothing is uploaded.">
+<meta name="description" content="Hide emails, IPs, phone numbers, codes and addresses in stream screenshots before viewers see them. OCR runs in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0e0e10; --panel:#18181b; --text:#efeff1; --muted:#adadb8; --accent:#9147ff; --line:#2f2f35; --ok:#00c896; --err:#ff6b6b; }
+  :root {
+    --bg:#0e0e12; --panel:#17171d; --panel-2:#1f1f27; --text:#efeff1; --muted:#a3a3b2; --line:#2c2c36;
+    --accent:#9147ff; --accent-2:#ff4fa3; --ok:#00d68f; --bad:#ff5c6c; --warn:#ffb020;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+    --ar-bg:var(--bg); --ar-panel:var(--panel); --ar-text:var(--text); --ar-muted:var(--muted); --ar-line:var(--line); --ar-hover:var(--panel-2); --ar-accent:var(--accent);
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f6f5fb; --panel:#ffffff; --panel-2:#f0eef8; --text:#17151f; --muted:#625f72; --line:#e3e0ee; --accent:#7c3aed; --shadow:0 1px 2px rgba(20,10,40,.06),0 10px 30px rgba(20,10,40,.08); }
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
-  main { max-width:1100px; margin:0 auto; padding:32px 16px 48px; }
-  h1 { margin:0 0 4px; font-size:1.8rem; }
-  p.lead { color:var(--muted); margin:0 0 8px; }
-  .note { font-size:.85rem; color:var(--muted); margin:0 0 24px; }
-  .note b { color:var(--ok); font-weight:600; }
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
-  .drop { border:2px dashed var(--line); border-radius:10px; padding:28px 16px; text-align:center; cursor:pointer; color:var(--muted); }
-  .drop.over { border-color:var(--accent); color:var(--text); }
-  .row { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; margin-top:16px; }
-  label { color:var(--muted); font-size:.9rem; display:flex; gap:8px; align-items:center; }
-  input[type=range] { accent-color:var(--accent); }
-  select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 8px; }
-  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:10px 18px; font-size:1rem; cursor:pointer; }
-  button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
-  button:disabled { opacity:.5; cursor:default; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:16px; }
-  figure { margin:0; min-width:0; } figcaption { color:var(--muted); font-size:.85rem; margin-bottom:6px; display:flex; justify-content:space-between; gap:8px; }
-  canvas { width:100%; height:auto; border-radius:8px; border:1px solid var(--line); display:block; background:#000; }
-  .msg { color:var(--muted); margin-top:12px; min-height:1.5em; } .err { color:var(--err); }
-  progress { width:180px; accent-color:var(--accent); }
-  a { color:#bf94ff; }
-  footer { color:var(--muted); font-size:.85rem; margin-top:24px; }
+  body { margin:0; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  main { max-width:1180px; margin:0 auto; padding:28px 16px 64px; }
+  a { color:var(--accent); }
+  button, input, select { font:inherit; }
+  .hero { display:grid; gap:10px; margin:8px 0 26px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+  .chip b { color:var(--text); font-weight:600; }
+  h1 { margin:0; font-size:clamp(28px,4.4vw,46px); line-height:1.06; letter-spacing:-.02em; font-weight:800; }
+  h1 em { font-style:normal; background:linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { margin:0; color:var(--muted); font-size:17px; max-width:740px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); }
+  .step { padding:18px; margin-bottom:18px; }
+  .step h2 { margin:0 0 12px; font-size:15px; display:flex; align-items:center; gap:10px; }
+  .num { width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:#fff; font-size:12.5px; font-weight:700; }
+  .samples { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+  @media (max-width:560px) { .samples { grid-template-columns:1fr 1fr; gap:8px; } .sample img { height:84px !important; } }
+  .sample { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel-2); cursor:pointer; padding:0; text-align:left; color:var(--text); transition:transform .15s,border-color .15s; }
+  .sample:hover { transform:translateY(-2px); border-color:var(--accent); }
+  .sample.active { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent); }
+  .sample img { display:block; width:100%; height:112px; object-fit:cover; }
+  .sample span { display:block; padding:8px 10px 10px; font-size:13px; font-weight:600; }
+  .sample small { display:block; color:var(--muted); font-weight:500; font-size:12px; }
+  .inputs { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .drop { flex:1 1 320px; display:flex; align-items:center; justify-content:center; gap:10px; border:2px dashed var(--line); border-radius:12px; padding:16px; color:var(--muted); cursor:pointer; text-align:center; }
+  .drop:hover, .drop.over { border-color:var(--accent); color:var(--text); }
+  .drop b { color:var(--text); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); padding:9px 14px; cursor:pointer; font-weight:600; font-size:14px; transition:.15s; }
+  .btn:hover { border-color:var(--accent); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.hot { background:linear-gradient(90deg,var(--accent),var(--accent-2)); border:0; color:#fff; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn:focus-visible, .seg button:focus-visible, .sample:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent); outline-offset:2px; }
+
+  .workspace { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:18px; align-items:start; }
+  @media (max-width:940px) { .workspace { grid-template-columns:1fr; } }
+  .viewer { padding:12px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:10px; }
+  .seg { display:inline-flex; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:3px; }
+  .seg button { border:0; background:none; color:var(--muted); padding:6px 11px; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px; }
+  .seg button[aria-pressed=true] { background:var(--accent); color:#fff; }
+  select.btn { padding:7px 10px; }
+  .lbl { display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+  .lbl input[type=range] { width:110px; accent-color:var(--accent); }
+  .stage { position:relative; border-radius:12px; overflow:hidden; background:#000; min-height:240px; display:grid; place-items:center; user-select:none; }
+  .stage canvas { display:block; width:100%; height:auto; cursor:ew-resize; touch-action:pan-y; }
+  .stage.game canvas { cursor:crosshair; }
+  .empty { padding:40px 20px; text-align:center; color:#a3a3b2; }
+  .empty .big { font-size:44px; }
+  .tag { position:absolute; top:10px; padding:3px 9px; border-radius:6px; font-size:12px; font-weight:700; background:rgba(0,0,0,.65); color:#fff; pointer-events:none; }
+  .tag.l { left:10px; } .tag.r { right:10px; background:var(--accent); }
+  .hud { position:absolute; left:10px; right:10px; bottom:10px; display:none; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; background:rgba(10,10,14,.82); color:#fff; font-weight:600; font-size:14px; }
+  .hud.on { display:flex; }
+  .hud .t { flex:1; height:8px; border-radius:99px; background:rgba(255,255,255,.15); overflow:hidden; }
+  .hud .t i { display:block; height:100%; background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad)); width:100%; transition:width .1s linear; }
+  .compare { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:12.5px; color:var(--muted); }
+  .compare input { flex:1; accent-color:var(--accent); }
+  .status { margin-top:8px; display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--muted); min-height:24px; }
+  .status .bar { width:160px; height:6px; border-radius:99px; background:var(--panel-2); overflow:hidden; }
+  .status .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent-2)); transition:width .2s; }
+
+  .side { display:grid; gap:14px; }
+  .panel { padding:16px; }
+  .panel h3 { margin:0 0 10px; font-size:14px; display:flex; align-items:center; gap:8px; }
+  .score { display:flex; align-items:baseline; gap:8px; }
+  .score b { font-size:34px; font-weight:800; letter-spacing:-.02em; }
+  .score span { color:var(--muted); font-size:13px; }
+  .cats { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .cat { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); border-radius:999px; padding:5px 10px; font-size:12.5px; cursor:pointer; }
+  .cat[aria-pressed=false] { opacity:.45; text-decoration:line-through; }
+  .cat b { font-variant-numeric:tabular-nums; }
+  .items { list-style:none; padding:0; margin:12px 0 0; max-height:220px; overflow:auto; font-size:13px; }
+  .items li { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); }
+  .items code { color:var(--muted); font-family:ui-monospace,Menlo,monospace; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hunt p { margin:0 0 10px; font-size:13.5px; color:var(--muted); }
+  .hunt .res { display:none; padding:10px 12px; border-radius:10px; background:var(--panel-2); font-size:13.5px; margin-bottom:10px; }
+  .hunt .res.show { display:block; animation:pop .4s ease; }
+  .vs { display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:center; text-align:center; margin:8px 0; }
+  .vs b { display:block; font-size:24px; font-weight:800; }
+  .vs small { color:var(--muted); }
+  @keyframes pop { 50% { transform:scale(1.03); } }
+  details.more summary { cursor:pointer; font-size:13.5px; font-weight:600; }
+  details.more label { display:flex; justify-content:space-between; gap:10px; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  details.more input { width:100%; accent-color:var(--accent); }
+  .how { margin-top:28px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px; }
+  .how .card { padding:16px; } .how h4 { margin:0 0 6px; font-size:14px; } .how p { margin:0; font-size:13.5px; color:var(--muted); }
+  footer { margin-top:28px; font-size:13px; color:var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .sample, .hunt .res.show { transition:none; animation:none; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>🔍 Stream Text Blur</h1>
-  <p class="lead">Drop a screenshot of your stream. OCR finds the text (emails, notifications, addresses…) and blurs it before viewers see it.</p>
-  <p class="note"><b>●</b> Runs entirely in your browser (Tesseract.js + canvas). Your image is never uploaded.</p>
-
-  <div class="panel">
-    <div class="drop" id="drop" tabindex="0" role="button">Click to choose an image, or drag and drop / paste it here<input type="file" id="file" accept="image/*" hidden></div>
-    <div class="row">
-      <button class="ghost" id="sample">Use the sample frame</button>
-      <label>OCR confidence ≥ <b id="confVal">60</b>
-        <input type="range" id="conf" min="0" max="95" value="60"></label>
-      <label>Blur kernel <b id="kVal">99</b>
-        <input type="range" id="k" min="15" max="151" step="2" value="99"></label>
-      <label>Mode
-        <select id="mode"><option value="blur">Gaussian blur</option><option value="pixel">Pixelate</option></select></label>
-      <label><input type="checkbox" id="boxes"> Show boxes</label>
+  <section class="hero">
+    <div class="chips">
+      <span class="chip">🔒 <b>Runs in your browser</b> · nothing is uploaded</span>
+      <span class="chip">📧 emails · 🌐 IPs · 📞 phones · 🔢 codes · 🏠 addresses · 🔑 keys</span>
     </div>
-    <div class="row">
-      <button id="go" disabled>Blur text</button>
-      <button class="ghost" id="dl" disabled>Download result</button>
-      <progress id="prog" max="1" value="0" hidden></progress>
-    </div>
-    <div class="msg" id="msg"></div>
-  </div>
+    <h1>Stream without <em>leaking</em>.</h1>
+    <p class="lead">Drop a screenshot of your stream. OCR reads every word, smart rules spot what's private, and it's hidden before your viewers see it. Then play <b>Leak hunt</b>: can you spot the leaks faster than the AI?</p>
+  </section>
 
-  <div class="grid">
-    <figure><figcaption><span>Original</span></figcaption><canvas id="before" width="16" height="9"></canvas></figure>
-    <figure><figcaption><span>Blurred</span><span id="count"></span></figcaption><canvas id="after" width="16" height="9"></canvas></figure>
-  </div>
+  <section class="card step" aria-labelledby="s1">
+    <h2 id="s1"><span class="num">1</span> Pick a frame</h2>
+    <div class="samples" id="samples"></div>
+    <div class="inputs">
+      <div class="drop" id="drop" role="button" tabindex="0"><span>📁 <b>Drop your screenshot</b>, paste it (Ctrl+V) or click to browse</span><input type="file" id="file" accept="image/*" hidden></div>
+      <button class="btn" type="button" id="grab" hidden>🖥️ Grab a frame from my screen</button>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <div class="card viewer">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="What to hide">
+          <button type="button" data-mode="smart" aria-pressed="true" title="Only emails, IPs, phones, codes, addresses, keys…">🛡️ Sensitive only</button>
+          <button type="button" data-mode="all" aria-pressed="false" title="Every word OCR can read">🔤 All text</button>
+        </div>
+        <select class="btn" id="style" aria-label="Hide style">
+          <option value="blur">💧 Blur</option><option value="pixel">🟪 Pixelate</option><option value="bar">⬛ Black bar</option><option value="emoji">🙈 Emoji</option>
+        </select>
+        <label class="lbl">Strength <input type="range" id="k" min="15" max="151" step="2" value="99" aria-label="Strength"></label>
+        <label class="lbl"><input type="checkbox" id="boxes"> Boxes</label>
+        <span style="flex:1"></span>
+        <button class="btn primary" type="button" id="dl" disabled>⬇ Download</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="empty" id="empty"><div class="big">🎥</div><p><b>Pick a sample frame</b> or drop a screenshot.<br>Protection starts automatically.</p></div>
+        <canvas id="cv" hidden aria-label="Original and protected frame, drag to compare"></canvas>
+        <span class="tag l" id="tagL" hidden>Original</span><span class="tag r" id="tagR" hidden>Protected</span>
+        <div class="hud" id="hud"><span id="hudFound">0 / 5</span><span class="t"><i id="hudBar"></i></span><span id="hudTime">30.0 s</span></div>
+      </div>
+      <div class="compare"><span>Original</span><input type="range" id="split" min="0" max="100" value="50" aria-label="Compare original and protected"><span>Protected</span></div>
+      <div class="status" aria-live="polite"><span id="msg">The OCR engine loads on first use (~10 MB).</span><span class="bar" id="pbar" hidden><i id="pfill"></i></span></div>
+    </div>
+
+    <aside class="side">
+      <div class="card panel">
+        <h3>🛡️ Protection</h3>
+        <div class="score"><b id="nHidden">–</b><span id="nHiddenL">items hidden</span></div>
+        <div class="cats" id="cats"></div>
+        <ul class="items" id="items"></ul>
+      </div>
+
+      <div class="card panel hunt">
+        <h3>🕵️ Leak hunt</h3>
+        <p id="huntIntro">Pick a sample, then find every leak before the timer runs out. Click on them in the image.</p>
+        <div class="res" id="huntRes"></div>
+        <button class="btn hot" type="button" id="huntGo" disabled style="width:100%">▶ Start the hunt (30 s)</button>
+        <p class="streak" id="huntBest" style="margin:8px 0 0;font-size:12.5px"></p>
+      </div>
+
+      <details class="card panel more">
+        <summary>⚙️ Fine-tune</summary>
+        <label for="conf">OCR confidence ≥ <b id="confV">45</b></label>
+        <input type="range" id="conf" min="0" max="95" value="45">
+        <label for="pad">Padding <b id="padV">4 px</b></label>
+        <input type="range" id="pad" min="0" max="20" value="4">
+      </details>
+    </aside>
+  </section>
+
+  <section class="how">
+    <div class="card"><h4>👁️ Reads the frame</h4><p>Tesseract OCR finds every word and its position. Small UI text is upscaled first so it reads better.</p></div>
+    <div class="card"><h4>🧠 Knows what's private</h4><p>Rules spot emails, IPs, phone numbers, one-time codes, IBANs, card numbers, addresses, invite links and passwords.</p></div>
+    <div class="card"><h4>🫥 Hides it your way</h4><p>Blur, pixelate, black bars or emoji. Hide only sensitive words, or every word on screen.</p></div>
+    <div class="card"><h4>🎮 Built for streams</h4><p>The same Python/OpenCV engine can process live frames. This page lets you try it on a single screenshot.</p></div>
+  </section>
 
   <footer>
-    The first run downloads the English OCR model (~10 MB), so it takes a few seconds. Later runs are faster.<br>
+    Sample frames are synthetic; all names, emails, numbers and IPs are fake (example.com, TEST-NET ranges, 555 numbers).<br>
     Source code and the Python/OpenCV version: <a href="https://github.com/ghostland-dev/stream-text-blur">github.com/ghostland-dev/stream-text-blur</a>
   </footer>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="kit/arcade.js"></script>
+<script src="sensitive.js"></script>
 <script>
-const $ = id => document.getElementById(id);
-const before = $('before'), after = $('after');
-let img = null, words = [], worker = null, ocrFor = null;
+(() => {
+  const $ = id => document.getElementById(id);
+  Arcade.init({ project: "blur", title: "🔍 Stream Text Blur", accent: "#9147ff" });
+  window.__debug = () => ({ lines, hits });
+  const SAMPLES = [
+    { id: "terminal", title: "Terminal on stream", sub: "5 leaks" },
+    { id: "game", title: "Game + notifications", sub: "5 leaks" },
+    { id: "webmail", title: "Webmail left open", sub: "6 leaks" },
+    { id: "settings", title: "Settings screen", sub: "8 leaks" },
+  ];
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  let img = null, lines = [], hits = [], truth = null, sampleId = null, worker = null, mode = "smart", split = 0.5;
+  const enabled = new Set(Object.keys(Sensitive.LABELS));
+  const ocrCache = new Map();
 
-const show = (text, err) => { $('msg').textContent = text; $('msg').className = 'msg' + (err ? ' err' : ''); };
+  const say = (t, err) => { $("msg").textContent = t; $("msg").style.color = err ? "var(--bad)" : ""; };
+  const progress = f => { $("pbar").hidden = f == null; if (f != null) $("pfill").style.width = Math.round(f * 100) + "%"; };
 
-$('drop').onclick = () => $('file').click();
-$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
-$('file').onchange = e => pick(e.target.files[0]);
-$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
-$('drop').ondragleave = () => $('drop').classList.remove('over');
-$('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); pick(e.dataTransfer.files[0]); };
-document.addEventListener('paste', e => {
-  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
-  if (item) pick(item.getAsFile());
-});
-$('sample').onclick = () => load('stream_frame.png', 'sample frame (fake data)');
-$('conf').oninput = e => { $('confVal').textContent = e.target.value; if (ocrFor) render(); };
-$('k').oninput = e => { $('kVal').textContent = e.target.value; if (ocrFor) render(); };
-$('mode').onchange = $('boxes').onchange = () => { if (ocrFor) render(); };
-
-function pick(f) {
-  if (!f || !f.type.startsWith('image/')) { show('Please choose an image file.', true); return; }
-  load(URL.createObjectURL(f), f.name);
-}
-
-function load(src, name) {
-  const i = new Image();
-  i.onload = () => {
-    img = i; ocrFor = null; words = [];
-    for (const c of [before, after]) { c.width = i.naturalWidth; c.height = i.naturalHeight; }
-    before.getContext('2d').drawImage(i, 0, 0);
-    after.getContext('2d').clearRect(0, 0, after.width, after.height);
-    $('count').textContent = ''; $('go').disabled = false; $('dl').disabled = true;
-    show(`${name} — ${i.naturalWidth}×${i.naturalHeight}. Click “Blur text”.`);
+  // ---------- inputs ----------
+  for (const s of SAMPLES) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "sample"; b.dataset.id = s.id;
+    b.innerHTML = `<img src="samples/${s.id}-thumb.jpg" alt="" loading="lazy"><span>${s.title}<small>🕵️ ${s.sub}</small></span>`;
+    b.onclick = async () => {
+      $("huntGo").disabled = true;
+      document.querySelectorAll(".sample").forEach(x => x.classList.toggle("active", x === b));
+      sampleId = s.id;
+      truth = await fetch(`samples/${s.id}.json`).then(r => r.json()).catch(() => null);
+      load(`samples/${s.id}.png`, s.title, true);
+    };
+    $("samples").appendChild(b);
+  }
+  $("drop").onclick = () => $("file").click();
+  $("drop").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+  $("file").onchange = e => useFile(e.target.files[0]);
+  for (const t of [$("drop"), $("stage")]) {
+    t.addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("over"); });
+    t.addEventListener("dragleave", () => $("drop").classList.remove("over"));
+    t.addEventListener("drop", e => { e.preventDefault(); $("drop").classList.remove("over"); useFile(e.dataTransfer.files[0]); });
+  }
+  document.addEventListener("paste", e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/")); if (it) useFile(it.getAsFile()); });
+  function useFile(f) {
+    if (!f || !f.type.startsWith("image/")) { say("Please choose an image file.", true); return; }
+    sampleId = null; truth = null; document.querySelectorAll(".sample").forEach(x => x.classList.remove("active"));
+    load(URL.createObjectURL(f), f.name, false);
+  }
+  // Grab one frame of the user's screen (desktop browsers).
+  if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && !/Mobi|Android/i.test(navigator.userAgent)) $("grab").hidden = false;
+  $("grab").onclick = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+      const v = document.createElement("video"); v.srcObject = stream; v.muted = true; await v.play();
+      await new Promise(r => setTimeout(r, 300));
+      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
+      stream.getTracks().forEach(t => t.stop());
+      sampleId = null; truth = null; document.querySelectorAll(".sample").forEach(x => x.classList.remove("active"));
+      load(c.toDataURL("image/png"), "Screen capture", false);
+    } catch (e) { if (e.name !== "NotAllowedError") say("Screen capture failed: " + e.message, true); }
   };
-  i.onerror = () => show('Could not read this image.', true);
-  i.src = src;
-}
 
-async function getWorker() {
-  if (worker) return worker;
-  $('prog').hidden = false;
-  worker = await Tesseract.createWorker('eng', 1, {
-    logger: m => { if (typeof m.progress === 'number') { $('prog').value = m.progress; show(m.status + '…'); } }
+  let loadId = 0;
+  function load(src, name, isSample) {
+    stopHunt(true);
+    const id = ++loadId;
+    say(`Loading ${name}…`); $("huntGo").disabled = true;
+    const i = new Image();
+    i.onload = async () => {
+      if (id !== loadId) return;
+      img = i; cv.width = i.naturalWidth; cv.height = i.naturalHeight;
+      cv.hidden = false; $("empty").hidden = true; $("tagL").hidden = $("tagR").hidden = false;
+      lines = []; hits = []; render(); updatePanel();
+      $("huntRes").className = "res";
+      $("huntIntro").textContent = truth ? `There are ${truth.leaks.length} leaks hidden in “${truth.title}”. Find them all in 30 seconds!` : "Leak hunt works with the sample frames (they have known leaks).";
+      await runOcr(src, id);
+      if (id === loadId && !isSample && hits.length) Arcade.badge("blur-own");
+    };
+    i.onerror = () => say("Could not read this image.", true);
+    i.src = src;
+  }
+
+  // ---------- OCR ----------
+  async function getWorker() {
+    if (worker) return worker;
+    worker = await Tesseract.createWorker("eng", 1, {
+      logger: m => { if (typeof m.progress === "number") { progress(m.progress); say(m.status.replace(/^./, c => c.toUpperCase()) + "…"); } },
+    });
+    return worker;
+  }
+  async function runOcr(key, id) {
+    $("dl").disabled = true;
+    try {
+      if (ocrCache.has(key)) lines = ocrCache.get(key);
+      else {
+        say("Loading the OCR engine…"); progress(0);
+        const w = await getWorker();
+        // Small UI text reads much better upscaled. Two passes: normal, then inverted greyscale,
+        // which catches light text on dark panels (chat overlays, terminals, dark mode).
+        const s = img.naturalWidth < 1400 ? 2 : 1;
+        const pass = async (invert, label) => {
+          const c = document.createElement("canvas"); c.width = img.naturalWidth * s; c.height = img.naturalHeight * s;
+          const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+          if (invert) g.filter = "grayscale(1) invert(1) contrast(1.3)";
+          g.drawImage(img, 0, 0, c.width, c.height);
+          say(label);
+          const { data } = await w.recognize(c);
+          return data.lines.map(l => ({ words: l.words.map(w => ({ text: w.text, confidence: w.confidence,
+            bbox: { x0: w.bbox.x0 / s, y0: w.bbox.y0 / s, x1: w.bbox.x1 / s, y1: w.bbox.y1 / s } })) }));
+        };
+        const read = await pass(false, "Reading the frame…");
+        const extra = await pass(true, "Second pass for light-on-dark text…");
+        // Keep words from the second pass that the first pass didn't find.
+        const seen = read.flatMap(l => l.words.filter(w => w.text.trim() && w.confidence >= 30).map(w => w.bbox));
+        const overlaps = b => seen.some(o => { const ix = Math.max(0, Math.min(b.x1, o.x1) - Math.max(b.x0, o.x0)), iy = Math.max(0, Math.min(b.y1, o.y1) - Math.max(b.y0, o.y0)); return ix * iy > 0.3 * Math.min((b.x1 - b.x0) * (b.y1 - b.y0), (o.x1 - o.x0) * (o.y1 - o.y0)); });
+        for (const l of extra) {
+          const words = l.words.filter(w => w.text.trim() && !overlaps(w.bbox));
+          if (words.length) read.push({ words });
+        }
+        ocrCache.set(key, read);
+        if (id !== loadId) return; // another image was picked meanwhile
+        lines = read;
+      }
+      classify(); render(); updatePanel();
+      $("dl").disabled = false;
+      const n = hits.length;
+      $("huntGo").disabled = !truth;
+      say(n ? `Protected ${n} item${n > 1 ? "s" : ""}. Drag across the image to compare.` : "Nothing sensitive found. Try “All text” or lower the confidence.");
+      if (n) { Arcade.badge("blur-first"); if (Arcade.stat("blur-frames") <= 20) Arcade.xp(5, "Frame protected"); }
+    } catch (e) { console.error(e); say("OCR failed: " + (e.message || e), true); }
+    progress(null);
+  }
+  function classify() {
+    const minConf = +$("conf").value;
+    hits = mode === "all"
+      ? lines.flatMap(l => l.words.filter(w => w.text.trim() && w.confidence >= minConf).map(w => ({ category: "text", text: w.text, bbox: w.bbox })))
+      : Sensitive.classify(lines, minConf).filter(h => enabled.has(h.category));
+  }
+
+  // ---------- rendering ----------
+  const boxOf = h => { const p = +$("pad").value, b = h.bbox; return [Math.max(0, b.x0 - p), Math.max(0, b.y0 - p), Math.min(cv.width, b.x1 + p), Math.min(cv.height, b.y1 + p)]; };
+  let protectedCanvas = null;
+  function buildProtected() {
+    const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    const k = +$("k").value, sigma = 0.3 * ((k - 1) * 0.5 - 1) + 0.8, style = $("style").value;
+    for (const h of hits) {
+      const [x1, y1, x2, y2] = boxOf(h), w = x2 - x1, hh = y2 - y1;
+      if (w <= 0 || hh <= 0) continue;
+      g.save(); g.beginPath(); g.rect(x1, y1, w, hh); g.clip();
+      if (style === "bar") { g.fillStyle = "#000"; g.fillRect(x1, y1, w, hh); }
+      else if (style === "emoji") {
+        g.fillStyle = "#ffd84d"; g.fillRect(x1, y1, w, hh);
+        g.font = `${hh * 0.85}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textBaseline = "middle";
+        for (let x = x1; x < x2; x += hh) g.fillText("🙈", x, y1 + hh / 2 + 1);
+      } else if (style === "pixel" || !("filter" in g)) {
+        const cell = Math.max(4, Math.round(k / 8)), sw = Math.max(1, Math.round(w / cell)), sh = Math.max(1, Math.round(hh / cell));
+        const t = document.createElement("canvas"); t.width = sw; t.height = sh; t.getContext("2d").drawImage(img, x1, y1, w, hh, 0, 0, sw, sh);
+        g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, sw, sh, x1, y1, w, hh);
+      } else {
+        g.filter = `blur(${sigma}px)`; g.drawImage(img, 0, 0); g.drawImage(c, 0, 0);
+      }
+      g.restore();
+    }
+    protectedCanvas = c;
+  }
+  function render() {
+    if (!img) return;
+    buildProtected();
+    const sx = Math.round(cv.width * split);
+    ctx.drawImage(img, 0, 0);
+    ctx.drawImage(protectedCanvas, sx, 0, cv.width - sx, cv.height, sx, 0, cv.width - sx, cv.height);
+    const k = Math.max(1, cv.width / 1000);
+    if ($("boxes").checked) {
+      ctx.lineWidth = 2 * k; ctx.strokeStyle = "#9147ff";
+      for (const h of hits) { const [x1, y1, x2, y2] = boxOf(h); ctx.strokeRect(x1, y1, x2 - x1, y2 - y1); }
+    }
+    if (!hunt) {
+      ctx.fillStyle = "#fff"; ctx.fillRect(sx - k, 0, 2 * k, cv.height);
+      ctx.beginPath(); ctx.arc(sx, cv.height / 2, 16 * k, 0, 7); ctx.fillStyle = "#9147ff"; ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = `700 ${14 * k}px Inter,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("⇆", sx, cv.height / 2 + k); ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+    } else drawHunt();
+  }
+
+  function mask(t) { return t.length <= 3 ? "•••" : t.slice(0, 2) + "•".repeat(Math.min(8, t.length - 3)) + t.slice(-1); }
+  function updatePanel() {
+    $("nHidden").textContent = img ? hits.length : "–";
+    $("nHiddenL").textContent = mode === "all" ? "words hidden" : "sensitive items hidden";
+    const counts = {};
+    if (mode === "smart") for (const h of Sensitive.classify(lines, +$("conf").value)) counts[h.category] = (counts[h.category] || 0) + 1;
+    const cats = $("cats"); cats.innerHTML = "";
+    if (mode === "smart") for (const [k, n] of Object.entries(counts)) {
+      const [e, label] = Sensitive.LABELS[k], b = document.createElement("button");
+      b.type = "button"; b.className = "cat"; b.setAttribute("aria-pressed", enabled.has(k));
+      b.title = enabled.has(k) ? "Click to stop hiding this type" : "Click to hide this type"; b.innerHTML = `${e} ${label} <b>${n}</b>`;
+      b.onclick = () => { enabled.has(k) ? enabled.delete(k) : enabled.add(k); classify(); render(); updatePanel(); };
+      cats.appendChild(b);
+    }
+    $("items").innerHTML = hits.slice(0, 60).map(h => `<li><span>${(Sensitive.LABELS[h.category] || ["🔤", "Text"])[0]} ${(Sensitive.LABELS[h.category] || ["", "Text"])[1]}</span><code>${mask(h.text).replace(/</g, "&lt;")}</code></li>`).join("");
+  }
+
+  // ---------- comparison slider ----------
+  let draggingSplit = false;
+  const relX = e => { const r = cv.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
+  cv.addEventListener("pointerdown", e => { if (hunt) return huntClick(e); draggingSplit = true; cv.setPointerCapture(e.pointerId); split = relX(e); $("split").value = split * 100; render(); });
+  cv.addEventListener("pointermove", e => { if (draggingSplit) { split = relX(e); $("split").value = split * 100; render(); } });
+  cv.addEventListener("pointerup", () => draggingSplit = false);
+  $("split").oninput = e => { split = e.target.value / 100; render(); };
+
+  // ---------- controls ----------
+  document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+    mode = b.dataset.mode; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    classify(); render(); updatePanel();
   });
-  return worker;
-}
+  $("style").onchange = $("k").oninput = $("boxes").onchange = () => render();
+  $("conf").oninput = e => { $("confV").textContent = e.target.value; classify(); render(); updatePanel(); };
+  $("pad").oninput = e => { $("padV").textContent = e.target.value + " px"; render(); };
+  $("dl").onclick = () => protectedCanvas.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "protected.png"; a.click(); }, "image/png");
 
-$('go').onclick = async () => {
-  $('go').disabled = true;
-  try {
-    if (ocrFor !== img) {
-      show('Loading OCR engine…');
-      const w = await getWorker();
-      show('Reading text…');
-      const { data } = await w.recognize(before);
-      words = data.words.filter(w => w.text.trim());
-      ocrFor = img;
-    }
+  // ---------- Leak hunt ----------
+  let hunt = null;
+  const LIMIT = 30;
+  function showBest() { const b = Arcade.get("blur-best-ms"); $("huntBest").textContent = b ? `🏅 Best perfect run: ${(b / 1000).toFixed(1)} s` : ""; }
+  showBest();
+  $("huntGo").onclick = () => {
+    if (!truth) return;
+    hunt = { found: new Set(), misses: 0, t0: performance.now(), marks: [] };
+    $("stage").classList.add("game"); $("hud").classList.add("on"); $("huntGo").disabled = true; $("huntRes").className = "res";
+    split = 0; $("split").value = 0; $("split").disabled = true;
+    say("Click every leak you can see! Emails, IPs, codes, phone numbers, addresses, passwords…");
+    $("stage").scrollIntoView({ behavior: "smooth", block: "center" });
+    tick();
+  };
+  function tick() {
+    if (!hunt) return;
+    const left = Math.max(0, LIMIT - (performance.now() - hunt.t0) / 1000);
+    $("hudTime").textContent = left.toFixed(1) + " s"; $("hudBar").style.width = (left / LIMIT * 100) + "%";
+    $("hudFound").textContent = `🎯 ${hunt.found.size} / ${truth.leaks.length}`;
+    if (left <= 0) return stopHunt();
+    requestAnimationFrame(tick);
+  }
+  function huntClick(e) {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height;
+    const tol = 6 * cv.width / r.width;
+    const i = truth.leaks.findIndex((l, j) => !hunt.found.has(j) && x >= l.box[0] - tol && x <= l.box[2] + tol && y >= l.box[1] - tol && y <= l.box[3] + tol);
+    if (i >= 0) { hunt.found.add(i); hunt.marks.push({ x, y, ok: true }); if (hunt.found.size === truth.leaks.length) return stopHunt(); }
+    else { hunt.misses++; hunt.marks.push({ x, y, ok: false }); }
     render();
-  } catch (e) { show('Error: ' + (e.message || e), true); }
-  $('prog').hidden = true; $('go').disabled = false;
-};
-
-// Same rule as ai_model/main.py: keep words with confidence >= min_conf, pad the box, blur it.
-function render() {
-  const minConf = +$('conf').value, k = +$('k').value, pad = 4;
-  // OpenCV's sigma for a Gaussian kernel of size k when sigma=0.
-  const sigma = 0.3 * ((k - 1) * 0.5 - 1) + 0.8;
-  const ctx = after.getContext('2d');
-  ctx.filter = 'none';
-  ctx.drawImage(img, 0, 0);
-  const hits = words.filter(w => w.confidence >= minConf);
-  const boxes = hits.map(({ bbox: b }) => [
-    Math.max(0, b.x0 - pad), Math.max(0, b.y0 - pad),
-    Math.min(after.width, b.x1 + pad), Math.min(after.height, b.y1 + pad)
-  ]);
-  const usePixel = $('mode').value === 'pixel' || !('filter' in ctx);
-  for (const [x1, y1, x2, y2] of boxes) {
-    const w = x2 - x1, h = y2 - y1;
-    if (w <= 0 || h <= 0) continue;
-    ctx.save();
-    ctx.beginPath(); ctx.rect(x1, y1, w, h); ctx.clip();
-    if (usePixel) {
-      const cell = Math.max(4, Math.round(k / 8));
-      const sw = Math.max(1, Math.round(w / cell)), sh = Math.max(1, Math.round(h / cell));
-      const tmp = new OffscreenCanvas(sw, sh);
-      tmp.getContext('2d').drawImage(img, x1, y1, w, h, 0, 0, sw, sh);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(tmp, 0, 0, sw, sh, x1, y1, w, h);
-    } else {
-      ctx.filter = `blur(${sigma}px)`;
-      // Blur twice so dark text on a bright box doesn't stay readable.
-      ctx.drawImage(img, 0, 0); ctx.drawImage(after, 0, 0);
-    }
-    ctx.restore();
   }
-  if ($('boxes').checked) {
-    ctx.strokeStyle = '#9147ff'; ctx.lineWidth = Math.max(2, after.width / 600);
-    for (const [x1, y1, x2, y2] of boxes) ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+  function drawHunt() {
+    const k = Math.max(1, cv.width / 1000);
+    truth.leaks.forEach((l, j) => {
+      const [x1, y1, x2, y2] = l.box;
+      if (hunt.found.has(j)) { ctx.lineWidth = 3 * k; ctx.strokeStyle = "#00d68f"; ctx.strokeRect(x1, y1, x2 - x1, y2 - y1); }
+      else if (hunt.over) { ctx.lineWidth = 3 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.strokeStyle = "#ff5c6c"; ctx.strokeRect(x1, y1, x2 - x1, y2 - y1); ctx.setLineDash([]); }
+    });
+    for (const m of hunt.marks.slice(-12)) if (!m.ok) { ctx.strokeStyle = "#ff5c6c"; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.arc(m.x, m.y, 10 * k, 0, 7); ctx.stroke(); }
   }
-  $('dl').disabled = false;
-  $('count').textContent = `${boxes.length} region${boxes.length === 1 ? '' : 's'}`;
-  const sample = hits.slice(0, 12).map(w => w.text).join(', ');
-  show(hits.length
-    ? `Blurred ${hits.length} word(s): ${sample}${hits.length > 12 ? '…' : ''}`
-    : `OCR read ${words.length} word(s), none above ${minConf}% confidence. Lower the threshold.`);
-}
-
-$('dl').onclick = () => after.toBlob(b => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(b); a.download = 'blurred.png'; a.click();
-}, 'image/png');
+  // Which known leaks did the AI hide? A leak counts when hidden boxes cover at least half of it.
+  function aiScore() {
+    const smart = Sensitive.classify(lines, +$("conf").value);
+    return truth.leaks.filter(l => {
+      const [a1, b1, a2, b2] = l.box, area = (a2 - a1) * (b2 - b1);
+      let cov = 0;
+      for (const h of smart) { const b = h.bbox, ix = Math.max(0, Math.min(a2, b.x1) - Math.max(a1, b.x0)), iy = Math.max(0, Math.min(b2, b.y1) - Math.max(b1, b.y0)); cov += ix * iy; }
+      return cov / area >= 0.35;
+    }).length;
+  }
+  function stopHunt(silent) {
+    if (!hunt) return;
+    const h = hunt, ms = performance.now() - h.t0, n = truth ? truth.leaks.length : 0, got = h.found.size;
+    h.over = true; render();
+    $("stage").classList.remove("game"); $("hud").classList.remove("on"); $("split").disabled = false; $("huntGo").disabled = !truth;
+    hunt = null;
+    if (silent) { split = 0.5; $("split").value = 50; render(); return; }
+    hunt = h; render(); hunt = null;
+    const ai = aiScore(), perfect = got === n;
+    let xp = got * 5 + (perfect ? 20 : 0) - Math.min(10, h.misses);
+    xp = Math.max(2, xp);
+    Arcade.xp(xp, perfect ? "All leaks found!" : `${got} leaks found`);
+    if (perfect) { Arcade.badge("blur-hunter"); if (ms < 20000) Arcade.badge("blur-speed"); const b = Arcade.get("blur-best-ms"); if (!b || ms < b) Arcade.stat("blur-best-ms", ms - b); }
+    $("huntRes").className = "res show";
+    $("huntRes").innerHTML = `<b>${perfect ? "🏆 Perfect hunt!" : got >= n / 2 ? "👍 Good eyes!" : "🙈 Leaky stream…"}</b>
+      <div class="vs"><div><b>${got}/${n}</b><small>You${perfect ? ` · ${(ms / 1000).toFixed(1)} s` : ""}</small></div><div>⚔️</div><div><b>${ai}/${n}</b><small>AI</small></div></div>
+      ${h.misses ? `${h.misses} miss${h.misses > 1 ? "es" : ""} · ` : ""}<b>+${xp} XP</b>${got < n ? "<br>Missed leaks are outlined in red." : ""}`;
+    say(perfect ? "You found every leak. Now drag across the image to see what the AI hid." : "Time's up! Red boxes show the leaks you missed.");
+    showBest();
+    setTimeout(() => { split = 0.5; $("split").value = 50; render(); }, 4000);
+  }
+})();
 </script>
 </body>
 </html>

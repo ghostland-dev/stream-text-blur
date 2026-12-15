@@ -7,9 +7,9 @@ sdk: docker
 app_port: 7860
 pinned: false
 license: mit
-short_description: Blur sensitive text in stream frames with Tesseract + OpenCV
+short_description: Hide emails, IPs, codes and passwords in stream frames
 ---
 
-Upload a screenshot of your stream: the text is found with Tesseract OCR and blurred with OpenCV.
+Drop a screenshot of your stream: Tesseract OCR reads it, smart rules spot emails, IPs, phone numbers, codes, addresses and passwords, and OpenCV hides them. Includes the Leak hunt mini-game.
 
 Source code and docs: https://github.com/ghostland-dev/stream-text-blur
