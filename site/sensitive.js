@@ -21,9 +21,10 @@
   const KEYWORD = /^(?:pass(?:word)?|passwd|pwd|pin|token|secret|api[_ -]?key|access[_ -]?key)[:=]?$/i;
   const SECRET_VALUE = /^(?:\S*[\d_=-]\S*|\S{8,})$/;
   const LABELS = {
-    email: ["📧", "Email"], secret: ["🔑", "Password / key"], bank: ["🏦", "Bank details"], card: ["💳", "Card number"],
-    ip: ["🌐", "IP address"], id: ["🆔", "Device ID"], phone: ["📞", "Phone"], link: ["🔗", "Private link"],
-    address: ["🏠", "Address"], date: ["🎂", "Date"], code: ["🔢", "Code / number"],
+    // [icon name (Lucide, drawn by the page), label]
+    email: ["mail", "Email"], secret: ["key-round", "Password / key"], bank: ["landmark", "Bank details"], card: ["credit-card", "Card number"],
+    ip: ["globe", "IP address"], id: ["fingerprint", "Device ID"], phone: ["phone", "Phone"], link: ["link", "Private link"],
+    address: ["house", "Address"], date: ["cake", "Date"], code: ["hash", "Code / number"],
   };
 
   // lines: [{ words: [{ text, bbox:{x0,y0,x1,y1}, confidence }] }]

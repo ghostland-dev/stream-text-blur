@@ -10,7 +10,7 @@ export default function SmartBlurControl() {
 
   return (
     <div className="p-4 bg-gray-900 text-white">
-      <h2 className="text-xl font-bold">🔍 Smart Background Blur</h2>
+      <h2 className="text-xl font-bold">Smart Background Blur</h2>
       <button
         className="mt-4 bg-purple-600 p-2 rounded"
         onClick={handleBlur}

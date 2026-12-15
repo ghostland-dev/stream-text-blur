@@ -1,12 +1,13 @@
-# 🔍 Stream Text Blur
+# Stream Text Blur
 
 A prototype **Twitch extension** that hides sensitive text in a streamer's screen, such as emails, IP addresses, home addresses, 2FA codes or private notifications.
 Each frame goes through **Tesseract OCR**, smart rules pick out what's private, and **OpenCV** hides it. It also runs **in your browser** with Tesseract.js.
 
-[![Try it in your browser](https://img.shields.io/badge/▶%20Try%20it-GitHub%20Pages-2ea44f)](https://ghostland-dev.github.io/stream-text-blur/)
+[![Try it in your browser](https://img.shields.io/badge/Live%20demo-GitHub%20Pages-2ea44f?logo=githubpages&logoColor=white)](https://ghostland-dev.github.io/stream-text-blur/)
 [![Showcase](https://img.shields.io/badge/All%20projects-GitHub%20Pages-blue)](https://ghostland-dev.github.io/opencv-projects/)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![Author](https://img.shields.io/badge/Author-Ismail%20Mouyahada-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ismail-mouyahada)
 
 | Before | After |
 |---|---|
@@ -21,9 +22,9 @@ Each frame goes through **Tesseract OCR**, smart rules pick out what's private, 
 **In your browser:** [ghostland-dev.github.io/stream-text-blur](https://ghostland-dev.github.io/stream-text-blur/). Nothing is uploaded.
 
 - Pick one of the 4 sample frames, drop or paste a screenshot, or **grab a frame from your screen**. Protection starts automatically.
-- 🛡️ **Sensitive only** hides emails, IPs, phone numbers, one-time codes, IBANs, card numbers, addresses, invite links and passwords; 🔤 **All text** hides every word.
-- Choose the style (blur, pixelate, black bar, 🙈) and drag across the image to compare before and after. Turn categories on or off in the side panel.
-- 🕵️ **Leak hunt:** on the samples, find every leak in 30 seconds by clicking on it, then compare your score with the AI's.
+- **Sensitive only** hides emails, IPs, phone numbers, one-time codes, IBANs, card numbers, addresses, invite links and passwords; **All text** hides every word.
+- Choose the style (blur, pixelate, black bar or a redacted label) and drag across the image to compare before and after. Turn categories on or off in the side panel.
+- **Leak hunt:** on the samples, find every leak in 30 seconds by clicking on it, then compare your score with the AI's.
 
 **Locally with Docker** (same page plus the API):
 
@@ -99,4 +100,10 @@ Python · OpenCV · Tesseract OCR (pytesseract, Tesseract.js) · Flask · Canvas
 
 ---
 
-Made by **Ismail Mouyahada** · [GitHub](https://github.com/ghostland-dev)
+## Author
+
+**Ismail Mouyahada**, software engineer and DevOps engineer: CI/CD, Kubernetes, cloud platforms and open-source security tools. Open to DevOps, platform engineering and software roles.
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-ismail--mouyahada-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ismail-mouyahada)
+[![GitHub](https://img.shields.io/badge/GitHub-ghostland--dev-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ghostland-dev)
+[![Website](https://img.shields.io/badge/Website-ismail--mouyahada.com-111111?style=for-the-badge&logo=googlechrome&logoColor=white)](https://www.ismail-mouyahada.com)
