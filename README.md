@@ -4,7 +4,6 @@ A prototype **Twitch extension** that hides sensitive text in a streamer's scree
 Each frame goes through **Tesseract OCR**, smart rules pick out what's private, and **OpenCV** hides it. It also runs **in your browser** with Tesseract.js.
 
 [![Try it in your browser](https://img.shields.io/badge/▶%20Try%20it-GitHub%20Pages-2ea44f)](https://ghostland-dev.github.io/stream-text-blur/)
-[![Live demo](https://img.shields.io/badge/🤗%20Live%20demo-Hugging%20Face-yellow)](https://huggingface.co/spaces/__HF_USER__/stream-text-blur)
 [![Showcase](https://img.shields.io/badge/All%20projects-GitHub%20Pages-blue)](https://ghostland-dev.github.io/opencv-projects/)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -67,7 +66,7 @@ scripts/make_samples.py  Draws the sample frames (all data is fake)
 tests/test_sensitive.py  Rule tests
 backend/index.js         Express API for the Twitch extension (POST /detect-blur runs the Python script)
 frontend/App.jsx         React panel for the extension
-Dockerfile               Image used by the Hugging Face Space
+Dockerfile               Web demo + API on one port (http://localhost:7860)
 ```
 
 ## API

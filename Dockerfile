@@ -1,4 +1,4 @@
-# Container used by the Hugging Face Space (also works locally).
+# Docker image: the web demo and the API on one port (http://localhost:7860).
 FROM python:3.11-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng libglib2.0-0 \
